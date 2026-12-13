@@ -28,9 +28,15 @@ set -eu
 # Antes da animação, limpa a tela (apenas no ramo animado: pipes, NO_COLOR e
 # EXIMIA_SPLASH=0 permanecem sem mutação do terminal).
 #
-# Anima apenas com stdout em terminal e terminal largo (≥ 42 colunas).
+# Anima apenas com stdout em terminal e terminal largo (≥ 42 colunas) e quando
+# o sleep do sistema aceita frações de segundo; caso contrário fica no texto
+# estático, sem erro algum (um quadro por pausa falhada deslocaria os demais).
 # Variáveis: SPEED (multiplicador do ritmo, default 1) · EXIMIA_ANIMATE=1
 # (força animação) · EXIMIA_SPLASH=0 (pula a animação) · NO_COLOR (desativa).
+splash_static() {
+  printf 'EXIMIA.CO\nTECNOLOGIA PARA IMPULSIONAR A MUDANÇA\n'
+}
+
 splash() {
   sp_cols="$(tput cols 2>/dev/null || echo 80)"
   case "$sp_cols" in ''|*[!0-9]*) sp_cols=80 ;; esac
@@ -38,14 +44,23 @@ splash() {
   if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then sp_animate=1; fi
   if [ "${EXIMIA_ANIMATE:-}" = "1" ]; then sp_animate=1; fi
   if [ "${EXIMIA_SPLASH:-}" = "0" ] || [ "$sp_cols" -lt 42 ] || [ "$sp_animate" -eq 0 ]; then
-    printf 'EXIMIA.CO\nTECNOLOGIA PARA IMPULSIONAR A MUDANÇA\n'
+    splash_static
+    return 0
+  fi
+  # Teste de capacidade com stderr descartado e em LC_ALL=C: nenhum texto de
+  # erro do sleep vaza para o terminal.
+  if ! LC_ALL=C sleep 0.01 >/dev/null 2>&1; then
+    splash_static
     return 0
   fi
 
   printf '\033[H\033[2J'
   printf '\033[?25l'
   trap 'printf "\033[?25h\033[0m"' EXIT
-  awk -v SPEED="${SPEED:-1}" '
+  # LC_ALL=C: a conversão de número para texto do awk segue o locale (vírgula
+  # decimal em pt_BR.UTF-8) e o sleep recusaria "0,15". Além disso os atrasos
+  # são montados só com inteiros e ponto literal (tick, abaixo).
+  LC_ALL=C awk -v SPEED="${SPEED:-1}" '
     BEGIN {
       W = 40; X0 = 4; X1 = 6
       # Paleta (Manual de ID Visual EximiaCo 28/07/2025)
@@ -70,9 +85,13 @@ splash() {
       printf "\n\033[2m\033[%smTECNOLOGIA PARA IMPULSIONAR A MUDANÇA%s\n\n", tagc, rst
       exit 0
     }
-    function tick(d) {
+    function tick(d,    ms, cmd) {
       d = d * speed
-      if (d != 0) { fflush(""); system("sleep " d) }
+      if (d == 0) return
+      ms = int(d * 1000 + 0.5)
+      cmd = "sleep " int(ms / 1000) "." sprintf("%03d", ms % 1000)
+      fflush("")
+      system(cmd " 2>/dev/null")
     }
     function render(mode, k,    pr, c, d, style, ch) {
       for (pr = 0; pr < 3; pr++) {
