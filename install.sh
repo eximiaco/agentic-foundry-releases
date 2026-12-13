@@ -1,18 +1,18 @@
 #!/bin/sh
-# Bootstrap em uma linha do ecossistema AI Playbook (ADR-0005).
+# Bootstrap em uma linha do ecossistema Agentic Foundry (ADR-0005).
 #
-# Camada fina de download: detecta a plataforma, baixa o binário ai-setup da
-# última release pública (eximiaco/ai-playbook-releases), verifica o sha256
+# Camada fina de download: detecta a plataforma, baixa o binário af-setup da
+# última release pública (eximiaco/agentic-foundry-releases), verifica o sha256
 # contra o SHA256SUMS da mesma release e executa o fluxo completo de
 # bootstrap (ADR-0004). Toda a lógica de instalação vive no binário — este
 # script não instala nada por conta própria.
 #
 # Uso:
-#   curl -fsSL https://github.com/eximiaco/ai-playbook-releases/releases/latest/download/install.sh | sh
+#   curl -fsSL https://github.com/eximiaco/agentic-foundry-releases/releases/latest/download/install.sh | sh
 #
 # Requisitos: POSIX sh, curl, awk, tput (opcional) e um utilitário de sha256
 # (shasum ou sha256sum). Sem privilégios administrativos; idempotente (o
-# ai-setup verifica cada passo).
+# af-setup verifica cada passo).
 
 set -eu
 
@@ -101,7 +101,7 @@ splash() {
 
 splash
 
-REPO="eximiaco/ai-playbook-releases"
+REPO="eximiaco/agentic-foundry-releases"
 BASE="https://github.com/${REPO}/releases/latest/download"
 
 case "$(uname -s)" in
@@ -123,17 +123,17 @@ case "$(uname -m)" in
 esac
 
 if [ "${os}" = "linux" ] && [ "${arch}" = "arm64" ]; then
-  printf 'erro: o ai-setup ainda não publica build para linux-arm64\n' >&2
+  printf 'erro: o af-setup ainda não publica build para linux-arm64\n' >&2
   printf '      use uma máquina linux-x64 ou baixe o binário manualmente\n' >&2
   exit 1
 fi
 
-asset="ai-setup-${os}-${arch}"
+asset="af-setup-${os}-${arch}"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-printf '==> baixando ai-setup (%s)\n' "$asset"
-curl -fsSL "${BASE}/${asset}" -o "${tmp}/ai-setup"
+printf '==> baixando af-setup (%s)\n' "$asset"
+curl -fsSL "${BASE}/${asset}" -o "${tmp}/af-setup"
 curl -fsSL "${BASE}/SHA256SUMS" -o "${tmp}/SHA256SUMS"
 
 printf '==> verificando checksum\n'
@@ -144,9 +144,9 @@ if [ -z "$expected" ]; then
 fi
 
 if command -v shasum >/dev/null 2>&1; then
-  actual="$(shasum -a 256 "${tmp}/ai-setup" | awk '{ print $1 }')"
+  actual="$(shasum -a 256 "${tmp}/af-setup" | awk '{ print $1 }')"
 elif command -v sha256sum >/dev/null 2>&1; then
-  actual="$(sha256sum "${tmp}/ai-setup" | awk '{ print $1 }')"
+  actual="$(sha256sum "${tmp}/af-setup" | awk '{ print $1 }')"
 else
   printf 'erro: nenhum utilitário de sha256 disponível (instale shasum ou sha256sum)\n' >&2
   exit 1
@@ -157,10 +157,10 @@ if [ "$actual" != "$expected" ]; then
   exit 1
 fi
 
-chmod +x "${tmp}/ai-setup"
-printf '==> checksum ok; executando ai-setup\n'
+chmod +x "${tmp}/af-setup"
+printf '==> checksum ok; executando af-setup\n'
 status=0
-"${tmp}/ai-setup" || status=$?
+"${tmp}/af-setup" || status=$?
 if [ "$status" -eq 0 ]; then
   sp_profile="$HOME/.profile"
   case "${SHELL:-}" in
