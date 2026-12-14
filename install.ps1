@@ -1,9 +1,9 @@
-# Bootstrap em uma linha do ecossistema Agentic Foundry (ADR-0005).
+# Bootstrap em uma linha do ecossistema Agentic Foundry.
 #
 # Camada fina de download: detecta a arquitetura, baixa o binario af-setup da
 # ultima release publica (eximiaco/agentic-foundry-releases), verifica o sha256
 # contra o SHA256SUMS da mesma release e executa o fluxo completo de
-# bootstrap (ADR-0004). Toda a logica vive no binario - este script nao
+# bootstrap. Toda a logica vive no binario - este script nao
 # instala nada por conta propria.
 #
 # Uso (Windows PowerShell 5.1+ / PowerShell 7+):
@@ -12,10 +12,10 @@
 # Requisitos: Windows 10/11. Sem privilegios administrativos; idempotente
 # (o af-setup verifica cada passo).
 #
-# Este arquivo e ASCII-only e NAO tem BOM de proposito (ver ADR-0005):
+# Este arquivo e ASCII-only e NAO tem BOM de proposito:
 # - Com BOM, `irm <raw> | iex` quebra no PowerShell 5.1: o tokenizer nao
 #   trata '#' depois do BOM (U+FEFF) como comentario e tenta executar
-#   tokens da primeira linha como comando (ex.: "ADR-0005 is not
+#   tokens da primeira linha como comando (ex.: "Bootstrap is not
 #   recognized"). O erro e non-terminating e o script segue, mas o ruido
 #   confunde o usuario.
 # - Ja sem BOM, o PowerShell 5.1 le o arquivo por caminho como ANSI; manter

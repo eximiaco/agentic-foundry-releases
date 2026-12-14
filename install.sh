@@ -1,10 +1,10 @@
 #!/bin/sh
-# Bootstrap em uma linha do ecossistema Agentic Foundry (ADR-0005).
+# Bootstrap em uma linha do ecossistema Agentic Foundry.
 #
 # Camada fina de download: detecta a plataforma, baixa o binário af-setup da
 # última release pública (eximiaco/agentic-foundry-releases), verifica o sha256
 # contra o SHA256SUMS da mesma release e executa o fluxo completo de
-# bootstrap (ADR-0004). Toda a lógica de instalação vive no binário — este
+# bootstrap. Toda a lógica de instalação vive no binário — este
 # script não instala nada por conta própria.
 #
 # Uso:
@@ -17,8 +17,7 @@
 set -eu
 
 # ---------------------------------------------------- splash (EximiaCo)
-# Porta POSIX sh do splash animado validado em
-# scripts/eximia-splash-wordmark.sh: onda de energia atravessando "EXIMIA.CO"
+# Porta POSIX sh do splash animado da marca: onda de energia atravessando "EXIMIA.CO"
 # (fonte pixel compacta, 2 pixels por célula via ▀▄█ → 3 linhas de altura),
 # da esquerda para a direita: letras apagadas em Azul 1 → pulso Azul 5 sob a
 # onda → assentam com o "X" em Azul 4 e o resto em Cinza 3; varredura de
@@ -68,7 +67,7 @@ splash() {
       pal[3] = "38;2;86;136;232"; pal[4] = "38;2;108;187;252"
       wordc = "38;2;216;216;216"; xc = "38;2;86;136;232"; tagc = "38;2;160;160;160"
       rst = "\033[0m"
-      # Grid pixel do wordmark (validado contra scripts/eximia-splash-wordmark.sh):
+      # Grid pixel do wordmark:
       # 40 colunas × 3 linhas de célula (2 px por célula via ▀▄█).
       # Dígito por célula: 0 vazio · 1 ▀ (pixel de cima) · 2 ▄ (de baixo) · 3 █.
       # Colunas 4–6 = o "X" destacado do logo (Azul 4).
